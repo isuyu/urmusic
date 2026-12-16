@@ -38,12 +38,12 @@ public final class AppContainer {
     private let mockYouTubeService: MockMusicDestinationService
 
     public init(
-        localization: LocalizationManager = LocalizationManager(),
+        localization: LocalizationManager? = nil,
         config: AppConfig = AppConfig(),
         migrationStore: any MigrationStoring = MigrationStore(),
         useMockServices: Bool = true
     ) {
-        self.localization = localization
+        self.localization = localization ?? LocalizationManager()
         self.config = config
         self.migrationStore = migrationStore
         self.isUsingMockServices = useMockServices
