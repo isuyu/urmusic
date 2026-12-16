@@ -162,6 +162,7 @@ public struct PlatformCandidate: Identifiable, Codable, Hashable, Sendable {
     public let albumOrChannel: String?
     public let durationSeconds: Int?
     public let artworkURL: URL?
+    public let externalURL: URL?
     public let trackKind: CandidateTrackKind
     public let searchSource: SearchSource
     public let scoreBreakdown: MatchScoreBreakdown
@@ -174,6 +175,7 @@ public struct PlatformCandidate: Identifiable, Codable, Hashable, Sendable {
         albumOrChannel: String? = nil,
         durationSeconds: Int? = nil,
         artworkURL: URL? = nil,
+        externalURL: URL? = nil,
         trackKind: CandidateTrackKind = .unknown,
         searchSource: SearchSource,
         scoreBreakdown: MatchScoreBreakdown
@@ -185,9 +187,26 @@ public struct PlatformCandidate: Identifiable, Codable, Hashable, Sendable {
         self.albumOrChannel = albumOrChannel
         self.durationSeconds = durationSeconds
         self.artworkURL = artworkURL
+        self.externalURL = externalURL
         self.trackKind = trackKind
         self.searchSource = searchSource
         self.scoreBreakdown = scoreBreakdown
+    }
+
+    public func withScoreBreakdown(_ newBreakdown: MatchScoreBreakdown) -> PlatformCandidate {
+        PlatformCandidate(
+            platform: platform,
+            platformItemID: platformItemID,
+            title: title,
+            artist: artist,
+            albumOrChannel: albumOrChannel,
+            durationSeconds: durationSeconds,
+            artworkURL: artworkURL,
+            externalURL: externalURL,
+            trackKind: trackKind,
+            searchSource: searchSource,
+            scoreBreakdown: newBreakdown
+        )
     }
 
     public var formattedDuration: String? {

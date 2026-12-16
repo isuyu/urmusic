@@ -168,7 +168,14 @@
       }
       if (!description) {
         const d = obj.desc || obj.introduction || obj.description;
-        if (typeof d === "string" && d.trim()) description = decodeHTMLEntities(d);
+        if (typeof d === "string" && d.trim()) {
+          description = decodeHTMLEntities(d)
+            .replace(/<br\s*\/?>/gi, "\n")
+            .replace(/<\/p>/gi, "\n")
+            .replace(/<[^>]+>/g, "")
+            .replace(/\n{3,}/g, "\n\n")
+            .trim();
+        }
       }
       if (!coverURL) {
         coverURL = normalizeCoverURL(obj.logo || obj.pic || obj.picUrl || obj.picurl || obj.imgurl || obj.cover);

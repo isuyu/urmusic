@@ -125,6 +125,7 @@ public struct ExportTrackItem: Identifiable, Codable, Hashable, Sendable {
     public let platformItemID: String
     public let candidateTitle: String
     public let candidateArtist: String
+    public let externalURL: URL?
 
     public init(
         id: UUID,
@@ -132,7 +133,8 @@ public struct ExportTrackItem: Identifiable, Codable, Hashable, Sendable {
         sourceArtist: String,
         platformItemID: String,
         candidateTitle: String,
-        candidateArtist: String
+        candidateArtist: String,
+        externalURL: URL? = nil
     ) {
         self.id = id
         self.sourceTitle = sourceTitle
@@ -140,6 +142,7 @@ public struct ExportTrackItem: Identifiable, Codable, Hashable, Sendable {
         self.platformItemID = platformItemID
         self.candidateTitle = candidateTitle
         self.candidateArtist = candidateArtist
+        self.externalURL = externalURL
     }
 }
 

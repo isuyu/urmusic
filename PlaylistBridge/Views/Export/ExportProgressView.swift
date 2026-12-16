@@ -17,6 +17,8 @@ struct ExportProgressView: View {
                     ForEach(session.targetPlatforms) { platform in
                         let progress = exportVM.writeProgress[platform]
                             ?? progressFromSession(session.platformStates[platform])
+                        let isAppleModeA = platform == .appleMusic && !container.useNativeMusicKitWrite
+
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
                                 Label(platform.displayName, systemImage: platform.systemImageName)
@@ -27,29 +29,35 @@ struct ExportProgressView: View {
                                     .foregroundStyle(statusColor(progress.status))
                             }
 
-                            if progress.total > 0 {
-                                ProgressView(
-                                    value: Double(progress.written),
-                                    total: Double(progress.total)
-                                )
-                                .tint(statusColor(progress.status))
-                            }
+                            if isAppleModeA {
+                                Label(l10n.t("exportProgress.apple.modeAReady"), systemImage: "link.circle.fill")
+                                    .font(.caption)
+                                    .foregroundStyle(.blue)
+                            } else {
+                                if progress.total > 0 {
+                                    ProgressView(
+                                        value: Double(progress.written),
+                                        total: Double(progress.total)
+                                    )
+                                    .tint(statusColor(progress.status))
+                                }
 
-                            HStack {
-                                Text(l10n.t("exportProgress.count", [
-                                    "written": "\(progress.written)",
-                                    "total": "\(progress.total)"
-                                ]))
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
+                                HStack {
+                                    Text(l10n.t("exportProgress.count", [
+                                        "written": "\(progress.written)",
+                                        "total": "\(progress.total)"
+                                    ]))
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
 
-                                Spacer()
+                                    Spacer()
 
-                                if !progress.currentTrackTitle.isEmpty {
-                                    Text(progress.currentTrackTitle)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(1)
+                                    if !progress.currentTrackTitle.isEmpty {
+                                        Text(progress.currentTrackTitle)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
+                                    }
                                 }
                             }
 

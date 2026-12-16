@@ -5,6 +5,7 @@ import Observation
 @MainActor
 public final class SettingsViewModel {
     public var authStates: [MusicPlatform: DestinationAuthState] = [:]
+    public var authErrors: [MusicPlatform: String] = [:]
     public var savedSessionCount: Int = 0
     public var isBusy: Bool = false
 
@@ -20,18 +21,25 @@ public final class SettingsViewModel {
 
     public func authorize(platform: MusicPlatform, container: AppContainer) async {
         isBusy = true
+        authErrors[platform] = nil
         defer { isBusy = false }
+
         let service = container.destinationService(for: platform)
         do {
             authStates[platform] = try await service.authorize()
+        } catch GoogleOAuthError.userCancelled {
+            authStates[platform] = await service.authorizationState()
         } catch {
-            authStates[platform] = .denied
+            authErrors[platform] = error.localizedDescription
+            authStates[platform] = await service.authorizationState()
         }
     }
 
     public func signOut(platform: MusicPlatform, container: AppContainer) async {
         isBusy = true
+        authErrors[platform] = nil
         defer { isBusy = false }
+
         let service = container.destinationService(for: platform)
         try? await service.signOut()
         authStates[platform] = await service.authorizationState()

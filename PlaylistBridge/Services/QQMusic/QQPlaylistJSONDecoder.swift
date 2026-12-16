@@ -23,7 +23,7 @@ public enum QQPlaylistJSONDecoder: Sendable {
 
             let title = decodeHTMLEntities(stringValue(first["dissname"]) ?? stringValue(first["title"]) ?? "")
             let playlistID = stringValue(first["disstid"]) ?? stringValue(first["dissid"]) ?? fallbackPlaylistID
-            let desc = decodeHTMLEntities(stringValue(first["desc"]) ?? "")
+            let desc = cleanDescription(stringValue(first["desc"]) ?? "")
             let coverURL = normalizeCoverURL(stringValue(first["logo"]) ?? stringValue(first["picUrl"]))
 
             return SourcePlaylist(
@@ -67,7 +67,7 @@ public enum QQPlaylistJSONDecoder: Sendable {
             let playlistID = stringValue(dirinfo["id"])
                 ?? stringValue(dirinfo["disstid"])
                 ?? fallbackPlaylistID
-            let desc = decodeHTMLEntities(stringValue(dirinfo["desc"]) ?? "")
+            let desc = cleanDescription(stringValue(dirinfo["desc"]) ?? "")
             let coverURL = normalizeCoverURL(
                 stringValue(dirinfo["picurl"])
                     ?? stringValue(dirinfo["logo"])
@@ -141,7 +141,7 @@ public enum QQPlaylistJSONDecoder: Sendable {
         }
 
         let title = decodeHTMLEntities(stringValue(dict["title"]) ?? "")
-        let description = decodeHTMLEntities(stringValue(dict["description"]) ?? "")
+        let description = cleanDescription(stringValue(dict["description"]) ?? "")
         let playlistID = stringValue(dict["playlistId"])
             ?? QQLinkResolver.extractPlaylistID(from: [fallbackURL].compactMap { $0 })
         let coverURL = normalizeCoverURL(stringValue(dict["coverURL"]))
@@ -188,6 +188,37 @@ public enum QQPlaylistJSONDecoder: Sendable {
             }
         }
         return data
+    }
+
+    public static func cleanDescription(_ input: String) -> String {
+        guard !input.isEmpty else { return "" }
+        var text = decodeHTMLEntities(input)
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+
+        if let brRegex = try? NSRegularExpression(pattern: "(?i)<br\\s*/?>") {
+            let range = NSRange(text.startIndex..<text.endIndex, in: text)
+            text = brRegex.stringByReplacingMatches(in: text, range: range, withTemplate: "\n")
+        }
+        if let pEndRegex = try? NSRegularExpression(pattern: "(?i)</p\\s*>") {
+            let range = NSRange(text.startIndex..<text.endIndex, in: text)
+            text = pEndRegex.stringByReplacingMatches(in: text, range: range, withTemplate: "\n")
+        }
+        if let tagRegex = try? NSRegularExpression(pattern: "<[^>]+>") {
+            let range = NSRange(text.startIndex..<text.endIndex, in: text)
+            text = tagRegex.stringByReplacingMatches(in: text, range: range, withTemplate: "")
+        }
+
+        text = decodeHTMLEntities(text)
+        let lines = text
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        text = lines.joined(separator: "\n")
+        if let multiNewlineRegex = try? NSRegularExpression(pattern: "\n{3,}") {
+            let range = NSRange(text.startIndex..<text.endIndex, in: text)
+            text = multiNewlineRegex.stringByReplacingMatches(in: text, range: range, withTemplate: "\n\n")
+        }
+        return text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     public static func decodeHTMLEntities(_ input: String) -> String {

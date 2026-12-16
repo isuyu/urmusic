@@ -12,6 +12,13 @@ public final class ExportViewModel {
         public var errorMessage: String?
     }
 
+    public struct MatchedAppleMusicTrack: Identifiable, Sendable {
+        public var id: UUID { source.id }
+        public let source: SourceTrack
+        public let candidate: PlatformCandidate
+        public let url: URL
+    }
+
     public enum CopyFormat: String, CaseIterable, Identifiable {
         case markdown
         case plainText
@@ -20,6 +27,8 @@ public final class ExportViewModel {
     }
 
     public var authStates: [MusicPlatform: DestinationAuthState] = [:]
+    public var authErrors: [MusicPlatform: String] = [:]
+    public var isAuthorizing: [MusicPlatform: Bool] = [:]
     public var editablePlaylists: [MusicPlatform: [DestinationPlaylistSummary]] = [:]
     public var playlistName: String = ""
     public var playlistDescription: String = ""
@@ -30,14 +39,22 @@ public final class ExportViewModel {
     public var isExporting: Bool = false
     public var report: ExportReport?
 
+    private var preparedSessionID: UUID?
+
     public init() {}
 
     public func prepare(session: MigrationSession, container: AppContainer) async {
-        if playlistName.isEmpty {
+        if preparedSessionID != session.id {
+            preparedSessionID = session.id
             playlistName = session.sourcePlaylist.title
-        }
-        if playlistDescription.isEmpty {
-            playlistDescription = session.sourcePlaylist.description ?? "Migrated from QQ Music via PlaylistBridge"
+            let sourceDesc = session.sourcePlaylist.description?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            playlistDescription = sourceDesc.isEmpty
+                ? "Migrated from QQ Music via PlaylistBridge"
+                : sourceDesc
+            exportModes = [:]
+            writeProgress = [:]
+            authErrors = [:]
+            report = nil
         }
 
         for platform in session.targetPlatforms {
@@ -74,6 +91,10 @@ public final class ExportViewModel {
     }
 
     public func authorize(platform: MusicPlatform, container: AppContainer) async {
+        isAuthorizing[platform] = true
+        authErrors[platform] = nil
+        defer { isAuthorizing[platform] = false }
+
         let service = container.destinationService(for: platform)
         do {
             let state = try await service.authorize()
@@ -81,9 +102,20 @@ public final class ExportViewModel {
             if state.isReadyForWrite {
                 editablePlaylists[platform] = (try? await service.fetchEditablePlaylists()) ?? []
             }
+        } catch GoogleOAuthError.userCancelled {
+            authStates[platform] = await service.authorizationState()
         } catch {
-            authStates[platform] = .denied
+            authErrors[platform] = error.localizedDescription
+            authStates[platform] = await service.authorizationState()
         }
+    }
+
+    public func signOut(platform: MusicPlatform, container: AppContainer) async {
+        authErrors[platform] = nil
+        let service = container.destinationService(for: platform)
+        try? await service.signOut()
+        authStates[platform] = await service.authorizationState()
+        editablePlaylists[platform] = []
     }
 
     public func canStartExport(for session: MigrationSession) -> Bool {
@@ -107,15 +139,32 @@ public final class ExportViewModel {
         for platform in session.targetPlatforms {
             let service = container.destinationService(for: platform)
             let auth = await service.authorizationState()
+
+            if service.capabilities.isReadOnlyTestMode {
+                var platformState = session.platformStates[platform] ?? PlatformExportState(platform: platform)
+                let matchedCount = platformState.matchResults.filter { $0.isEnabledForExport && $0.selectedCandidate != nil }.count
+                platformState.status = .completed
+                session.platformStates[platform] = platformState
+                session.updatedAt = Date()
+                container.flowState.currentSession = session
+                try? await container.migrationStore.save(session)
+                writeProgress[platform] = PlatformWriteProgress(
+                    written: 0,
+                    total: matchedCount,
+                    currentTrackTitle: "",
+                    status: .completed,
+                    errorMessage: nil
+                )
+                continue
+            }
+
             guard auth.isReadyForWrite else {
                 writeProgress[platform] = PlatformWriteProgress(
                     written: 0,
                     total: 0,
                     currentTrackTitle: "",
                     status: .pausedWithError,
-                    errorMessage: service.capabilities.isReadOnlyTestMode
-                        ? "Test mode (read-only)"
-                        : "Platform not authorized"
+                    errorMessage: authErrors[platform] ?? "Platform not authorized"
                 )
                 continue
             }
@@ -175,20 +224,62 @@ public final class ExportViewModel {
 
             do {
                 if checkpoint.remotePlaylistID == nil {
+                    let initialBatch: [ExportTrackItem] = (platform == .appleMusic)
+                        ? Array(checkpoint.remainingItems.prefix(service.capabilities.maxBatchWriteSize))
+                        : []
+
                     let createOutcome = try await service.createPlaylist(
                         request: CreatePlaylistRequest(
                             name: checkpoint.remotePlaylistTitle,
                             description: playlistDescription,
                             privacy: platformState.targetPrivacy,
-                            initialItems: []
+                            initialItems: initialBatch
                         )
                     )
                     checkpoint.remotePlaylistID = createOutcome.playlist.id
                     checkpoint.remotePlaylistTitle = createOutcome.playlist.title
+
+                    if !initialBatch.isEmpty {
+                        var failedIDs = Set<UUID>()
+                        if case .completed(_, let initialFailures)? = createOutcome.initialBatchOutcome {
+                            appendFailuresDeduplicated(&checkpoint.failures, initialFailures)
+                            failedIDs = Set(initialFailures.map(\.id))
+                        }
+                        checkpoint.nextPendingIndex += initialBatch.count
+                        for item in initialBatch where !failedIDs.contains(item.id) {
+                            if !checkpoint.succeededItemIDs.contains(item.id) {
+                                checkpoint.succeededItemIDs.append(item.id)
+                            }
+                        }
+                        writeProgress[platform] = PlatformWriteProgress(
+                            written: checkpoint.succeededCount,
+                            total: checkpoint.queuedItems.count,
+                            currentTrackTitle: checkpoint.remainingItems.first?.sourceTitle ?? "",
+                            status: .exporting
+                        )
+                    }
+
                     platformState.checkpoint = checkpoint
                     session.platformStates[platform] = platformState
                     container.flowState.currentSession = session
                     try? await container.migrationStore.save(session)
+                }
+
+                if checkpoint.remainingItems.isEmpty {
+                    platformState.status = .completed
+                    platformState.checkpoint = checkpoint
+                    session.platformStates[platform] = platformState
+                    session.updatedAt = Date()
+                    container.flowState.currentSession = session
+                    try? await container.migrationStore.save(session)
+
+                    writeProgress[platform] = PlatformWriteProgress(
+                        written: checkpoint.succeededCount,
+                        total: checkpoint.queuedItems.count,
+                        currentTrackTitle: "",
+                        status: .completed
+                    )
+                    continue
                 }
 
                 guard let remoteID = checkpoint.remotePlaylistID else {
@@ -219,14 +310,17 @@ public final class ExportViewModel {
                             )
                         case .trackFailed(let item, let offset, let reason):
                             cp.nextPendingIndex = max(cp.nextPendingIndex, baseIndex + offset + 1)
-                            cp.failures.append(
-                                TrackExportFailure(
-                                    id: item.id,
-                                    trackTitle: item.sourceTitle,
-                                    trackArtist: item.sourceArtist,
-                                    platformItemID: item.platformItemID,
-                                    reason: reason
-                                )
+                            Self.appendFailuresDeduplicated(
+                                &cp.failures,
+                                [
+                                    TrackExportFailure(
+                                        id: item.id,
+                                        trackTitle: item.sourceTitle,
+                                        trackArtist: item.sourceArtist,
+                                        platformItemID: item.platformItemID,
+                                        reason: reason
+                                    )
+                                ]
                             )
                         }
                         currentState.checkpoint = cp
@@ -236,18 +330,18 @@ public final class ExportViewModel {
                     }
                 }
 
-                // Refresh latest checkpoint state from flowState after appendTracks finishes
                 var latestState = container.flowState.currentSession?.platformStates[platform] ?? platformState
                 var latestCP = latestState.checkpoint ?? checkpoint
 
                 switch outcome {
-                case .completed:
+                case .completed(_, let failures):
                     latestState.status = .completed
                     latestCP.quotaPausedAt = nil
+                    Self.appendFailuresDeduplicated(&latestCP.failures, failures)
                 case .pausedForQuota(_, let failures):
                     latestState.status = .pausedQuotaExceeded
                     latestCP.quotaPausedAt = Date()
-                    latestCP.failures.append(contentsOf: failures)
+                    Self.appendFailuresDeduplicated(&latestCP.failures, failures)
                 case .pausedForAuthorization(_, let message):
                     latestState.status = .pausedWithError
                     writeProgress[platform]?.errorMessage = message
@@ -298,10 +392,84 @@ public final class ExportViewModel {
                 sourceArtist: result.sourceTrack.artist,
                 platformItemID: candidate.platformItemID,
                 candidateTitle: candidate.title,
-                candidateArtist: candidate.artist
+                candidateArtist: candidate.artist,
+                externalURL: candidate.externalURL
             )
         }
     }
+
+    // MARK: - Apple Music Links & Shortcuts Export (Mode A)
+
+    public func matchedAppleMusicTracks(in session: MigrationSession?) -> [MatchedAppleMusicTrack] {
+        guard let results = session?.platformStates[.appleMusic]?.matchResults else {
+            return []
+        }
+        return results.compactMap { result in
+            guard result.isEnabledForExport, let candidate = result.selectedCandidate else {
+                return nil
+            }
+            let fallbackURL = URL(string: "https://music.apple.com/song/\(candidate.platformItemID)")
+            guard let url = candidate.externalURL ?? fallbackURL else { return nil }
+            return MatchedAppleMusicTrack(source: result.sourceTrack, candidate: candidate, url: url)
+        }
+    }
+
+    public func formatAppleMusicLinks(in session: MigrationSession?) -> String {
+        matchedAppleMusicTracks(in: session)
+            .map { $0.url.absoluteString }
+            .joined(separator: "\n")
+    }
+
+    public func formatAppleMusicJSON(in session: MigrationSession?) -> String {
+        struct ExportPayload: Encodable {
+            struct TrackEntry: Encodable {
+                let index: Int
+                let sourceTitle: String
+                let sourceArtist: String
+                let title: String
+                let artist: String
+                let album: String?
+                let appleMusicId: String
+                let url: String
+            }
+            let playlistName: String
+            let description: String
+            let trackCount: Int
+            let tracks: [TrackEntry]
+        }
+
+        let matched = matchedAppleMusicTracks(in: session)
+        let title = playlistName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let resolvedName = title.isEmpty ? (session?.sourcePlaylist.title ?? "PlaylistBridge") : title
+
+        let payload = ExportPayload(
+            playlistName: resolvedName,
+            description: playlistDescription,
+            trackCount: matched.count,
+            tracks: matched.enumerated().map { idx, item in
+                ExportPayload.TrackEntry(
+                    index: idx + 1,
+                    sourceTitle: item.source.title,
+                    sourceArtist: item.source.artist,
+                    title: item.candidate.title,
+                    artist: item.candidate.artist,
+                    album: item.candidate.albumOrChannel,
+                    appleMusicId: item.candidate.platformItemID,
+                    url: item.url.absoluteString
+                )
+            }
+        )
+
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        if let data = try? encoder.encode(payload),
+           let json = String(data: data, encoding: .utf8) {
+            return json
+        }
+        return "{}"
+    }
+
+    // MARK: - Unmatched Report Formatting
 
     public func formatUnmatchedAndFailed(
         report: ExportReport,
@@ -350,5 +518,15 @@ public final class ExportViewModel {
             }
         }
         return lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private nonisolated static func appendFailuresDeduplicated(
+        _ existing: inout [TrackExportFailure],
+        _ incoming: [TrackExportFailure]
+    ) {
+        var existingIDs = Set(existing.map(\.id))
+        for failure in incoming where existingIDs.insert(failure.id).inserted {
+            existing.append(failure)
+        }
     }
 }

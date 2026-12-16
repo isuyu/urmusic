@@ -31,6 +31,12 @@ struct PlatformSelectionView: View {
                         }
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        if let description = playlist.description, !description.isEmpty {
+                            Text(description)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(3)
+                        }
                     }
                     .padding(.vertical, 4)
 

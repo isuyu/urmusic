@@ -1,10 +1,16 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 struct ExportConfigView: View {
     @Environment(AppContainer.self) private var container
     @Environment(LocalizationManager.self) private var l10n
 
     @Bindable var exportVM: ExportViewModel
+
+    @State private var didCopyAppleLinks: Bool = false
+    @State private var didCopyAppleJSON: Bool = false
 
     private var session: MigrationSession? {
         container.flowState.currentSession
@@ -30,23 +36,46 @@ struct ExportConfigView: View {
                 }
 
                 Section {
-                    Button {
-                        exportVM.report = nil
-                        container.flowState.push(.exportProgress)
-                        Task {
-                            await exportVM.startExport(container: container, resumeOnly: false) {
-                                // Progress view transitions to report via button or user review
+                    if exportVM.canStartExport(for: session) {
+                        Button {
+                            exportVM.report = nil
+                            container.flowState.push(.exportProgress)
+                            Task {
+                                await exportVM.startExport(container: container, resumeOnly: false) {}
+                            }
+                        } label: {
+                            HStack {
+                                Spacer()
+                                Text(l10n.t("exportConfig.button.startExport"))
+                                    .fontWeight(.semibold)
+                                Spacer()
                             }
                         }
-                    } label: {
-                        HStack {
-                            Spacer()
-                            Text(l10n.t("exportConfig.button.startExport"))
-                                .fontWeight(.semibold)
-                            Spacer()
+                        .disabled(exportVM.isExporting)
+                    } else if !exportVM.matchedAppleMusicTracks(in: session).isEmpty {
+                        Button {
+                            exportVM.report = session.buildExportReport()
+                            container.flowState.push(.exportReport)
+                        } label: {
+                            HStack {
+                                Spacer()
+                                Label(l10n.t("exportConfig.apple.openReport"), systemImage: "arrow.up.right.square")
+                                    .fontWeight(.semibold)
+                                Spacer()
+                            }
                         }
+                    } else {
+                        Button {
+                        } label: {
+                            HStack {
+                                Spacer()
+                                Text(l10n.t("exportConfig.button.startExport"))
+                                    .fontWeight(.semibold)
+                                Spacer()
+                            }
+                        }
+                        .disabled(true)
                     }
-                    .disabled(!exportVM.canStartExport(for: session) || exportVM.isExporting)
                 }
             }
         }
@@ -77,20 +106,57 @@ struct ExportConfigView: View {
                 Spacer()
                 Text(authStatusLabel(authState))
                     .font(.caption)
-                    .foregroundStyle(authState.isReadyForWrite ? .green : .orange)
+                    .foregroundStyle(statusColor(authState))
             }
 
             if !authState.isReadyForWrite {
-                if authState == .testModeReadOnly {
-                    Label(l10n.t("exportConfig.apple.testModeWarning"), systemImage: "info.circle")
+                if authState == .testModeReadOnly && platform == .appleMusic {
+                    Label(l10n.t("exportConfig.apple.modeAHint"), systemImage: "info.circle")
                         .font(.caption)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.blue)
+
+                    Text(l10n.t("exportConfig.selectedTrackCount", ["count": "\(selectedCount)"]))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    if selectedCount > 0 {
+                        Button {
+                            copyToClipboard(exportVM.formatAppleMusicLinks(in: session), isJSON: false)
+                        } label: {
+                            Label(
+                                didCopyAppleLinks ? l10n.t("report.button.copied") : l10n.t("exportConfig.apple.copyLinks"),
+                                systemImage: didCopyAppleLinks ? "checkmark.circle.fill" : "link"
+                            )
+                        }
+
+                        Button {
+                            copyToClipboard(exportVM.formatAppleMusicJSON(in: session), isJSON: true)
+                        } label: {
+                            Label(
+                                didCopyAppleJSON ? l10n.t("report.button.copied") : l10n.t("exportConfig.apple.copyJSON"),
+                                systemImage: didCopyAppleJSON ? "checkmark.circle.fill" : "curlybraces"
+                            )
+                        }
+                    }
                 } else {
-                    Button(l10n.t("exportConfig.button.authorize", ["platform": platform.displayName])) {
+                    Button {
                         Task {
                             await exportVM.authorize(platform: platform, container: container)
                         }
+                    } label: {
+                        HStack {
+                            if exportVM.isAuthorizing[platform] == true {
+                                ProgressView()
+                                    .padding(.trailing, 4)
+                            }
+                            if platform == .youtubeMusic {
+                                Label(l10n.t("auth.button.signInGoogle"), systemImage: "person.crop.circle.badge.checkmark")
+                            } else {
+                                Text(l10n.t("exportConfig.button.authorize", ["platform": platform.displayName]))
+                            }
+                        }
                     }
+                    .disabled(exportVM.isAuthorizing[platform] == true)
                 }
             } else {
                 Text(l10n.t("exportConfig.selectedTrackCount", ["count": "\(selectedCount)"]))
@@ -113,10 +179,42 @@ struct ExportConfigView: View {
                         )
                         .font(.subheadline)
                     }
+
+                    Button(l10n.t("settings.accounts.signOut"), role: .destructive) {
+                        Task {
+                            await exportVM.signOut(platform: .youtubeMusic, container: container)
+                        }
+                    }
+                    .font(.subheadline)
                 }
+            }
+
+            if let errorMessage = exportVM.authErrors[platform], !errorMessage.isEmpty {
+                Text(errorMessage)
+                    .font(.caption)
+                    .foregroundStyle(.red)
             }
         } header: {
             Text(platform.displayName)
+        }
+    }
+
+    private func copyToClipboard(_ value: String, isJSON: Bool) {
+        #if canImport(UIKit)
+        UIPasteboard.general.string = value
+        #endif
+        if isJSON {
+            didCopyAppleJSON = true
+            Task {
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                didCopyAppleJSON = false
+            }
+        } else {
+            didCopyAppleLinks = true
+            Task {
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                didCopyAppleLinks = false
+            }
         }
     }
 
@@ -160,6 +258,15 @@ struct ExportConfigView: View {
             return l10n.t(state.localizationKey)
         default:
             return l10n.t(state.localizationKey)
+        }
+    }
+
+    private func statusColor(_ state: DestinationAuthState) -> Color {
+        switch state {
+        case .authorized: return .green
+        case .testModeReadOnly: return .blue
+        case .denied, .tokenExpired: return .red
+        default: return .orange
         }
     }
 }

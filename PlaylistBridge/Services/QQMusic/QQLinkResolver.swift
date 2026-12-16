@@ -64,7 +64,7 @@ public struct URLSessionQQHTTPClient: QQHTTPClient {
 
     private let timeoutInterval: TimeInterval
 
-    public init(timeoutInterval: TimeInterval = 12) {
+    public init(timeoutInterval: TimeInterval = 8) {
         self.timeoutInterval = timeoutInterval
     }
 
@@ -88,17 +88,30 @@ public struct URLSessionQQHTTPClient: QQHTTPClient {
             request.setValue(value, forHTTPHeaderField: key)
         }
 
-        let (data, response) = try await session.data(for: request)
-        let httpResponse = response as? HTTPURLResponse
-        let statusCode = httpResponse?.statusCode ?? 0
-        let finalURL = httpResponse?.url ?? tracker.recordedURLs.last ?? url
+        do {
+            let (data, response) = try await session.data(for: request)
+            let httpResponse = response as? HTTPURLResponse
+            let statusCode = httpResponse?.statusCode ?? 0
+            let finalURL = httpResponse?.url ?? tracker.recordedURLs.last ?? url
 
-        return QQHTTPResponse(
-            data: data,
-            statusCode: statusCode,
-            finalURL: finalURL,
-            redirectChain: [url] + tracker.recordedURLs
-        )
+            return QQHTTPResponse(
+                data: data,
+                statusCode: statusCode,
+                finalURL: finalURL,
+                redirectChain: [url] + tracker.recordedURLs
+            )
+        } catch {
+            let recorded = tracker.recordedURLs
+            if let lastURL = recorded.last {
+                return QQHTTPResponse(
+                    data: Data(),
+                    statusCode: 0,
+                    finalURL: lastURL,
+                    redirectChain: [url] + recorded
+                )
+            }
+            throw error
+        }
     }
 }
 

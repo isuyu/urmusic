@@ -44,7 +44,7 @@ public actor MockMusicDestinationService: MusicDestinationService {
                 hasDailyWriteQuota: true,
                 isReadOnlyTestMode: false
             )
-            self.authState = initialAuthState ?? .authorized(accountDisplayName: "demo.user@gmail.com")
+            self.authState = initialAuthState ?? .authorized(accountDisplayName: "YouTube (Offline Demo)")
             self.playlists = [
                 DestinationPlaylistSummary(id: "PLMockYouTube001", title: "Chill Mandopop Mix", trackCount: 35, privacy: .private, canEdit: true),
                 DestinationPlaylistSummary(id: "PLMockYouTube002", title: "Workout Favorites", trackCount: 64, privacy: .unlisted, canEdit: true)
@@ -70,7 +70,7 @@ public actor MockMusicDestinationService: MusicDestinationService {
         case .appleMusic:
             authState = .authorized(accountDisplayName: "Apple Music (Mock)")
         case .youtubeMusic:
-            authState = .authorized(accountDisplayName: "demo.user@gmail.com")
+            authState = .authorized(accountDisplayName: "YouTube (Offline Demo)")
         }
         return authState
     }
@@ -179,6 +179,9 @@ public actor MockMusicDestinationService: MusicDestinationService {
                 artist: sourceTrack.artist.isEmpty ? "Official Artist" : sourceTrack.artist,
                 albumOrChannel: platform == .appleMusic ? "Single" : "\(sourceTrack.artist) - Topic",
                 durationSeconds: sourceTrack.durationSeconds ?? 215,
+                externalURL: URL(string: platform == .appleMusic
+                    ? "https://music.apple.com/song/\(baseID)-1"
+                    : "https://music.youtube.com/watch?v=\(baseID)-1"),
                 trackKind: .officialAudio,
                 searchSource: searchSource,
                 scoreBreakdown: MatchScoreBreakdown(titleScore: 42, artistScore: 30, durationScore: 18, penalty: 0, bonus: 5, totalScore: 95)
@@ -190,6 +193,9 @@ public actor MockMusicDestinationService: MusicDestinationService {
                 artist: sourceTrack.artist,
                 albumOrChannel: platform == .appleMusic ? "Sessions EP" : "Official Channel",
                 durationSeconds: (sourceTrack.durationSeconds ?? 215) + 12,
+                externalURL: URL(string: platform == .appleMusic
+                    ? "https://music.apple.com/song/\(baseID)-2"
+                    : "https://music.youtube.com/watch?v=\(baseID)-2"),
                 trackKind: .officialVideo,
                 searchSource: searchSource,
                 scoreBreakdown: MatchScoreBreakdown(titleScore: 34, artistScore: 30, durationScore: 10, penalty: 0, bonus: 0, totalScore: 74)
@@ -212,6 +218,9 @@ public actor MockMusicDestinationService: MusicDestinationService {
                     artist: "Chill Beats Collective",
                     albumOrChannel: platform == .appleMusic ? "Midnight Tape" : "Lo-Fi Radio",
                     durationSeconds: 180,
+                    externalURL: URL(string: platform == .appleMusic
+                        ? "https://music.apple.com/song/low-\(idx)-1"
+                        : "https://music.youtube.com/watch?v=low-\(idx)-1"),
                     trackKind: .userGenerated,
                     searchSource: searchSource,
                     scoreBreakdown: MatchScoreBreakdown(titleScore: 18, artistScore: 5, durationScore: 10, penalty: 0, bonus: 0, totalScore: 33)
@@ -232,6 +241,9 @@ public actor MockMusicDestinationService: MusicDestinationService {
                     artist: track.artist,
                     albumOrChannel: album1,
                     durationSeconds: (track.durationSeconds ?? 260) + 9,
+                    externalURL: URL(string: platform == .appleMusic
+                        ? "https://music.apple.com/song/prob-\(idx)-1"
+                        : "https://music.youtube.com/watch?v=prob-\(idx)-1"),
                     trackKind: .officialAudio,
                     searchSource: searchSource,
                     scoreBreakdown: MatchScoreBreakdown(titleScore: 34, artistScore: 28, durationScore: 10, penalty: 0, bonus: 5, totalScore: 77)
@@ -243,6 +255,9 @@ public actor MockMusicDestinationService: MusicDestinationService {
                     artist: track.artist,
                     albumOrChannel: album2,
                     durationSeconds: (track.durationSeconds ?? 260) + 14,
+                    externalURL: URL(string: platform == .appleMusic
+                        ? "https://music.apple.com/song/prob-\(idx)-2"
+                        : "https://music.youtube.com/watch?v=prob-\(idx)-2"),
                     trackKind: .officialVideo,
                     searchSource: searchSource,
                     scoreBreakdown: MatchScoreBreakdown(titleScore: 31, artistScore: 28, durationScore: 10, penalty: 0, bonus: 0, totalScore: 69)
@@ -305,6 +320,9 @@ public actor MockMusicDestinationService: MusicDestinationService {
                 artist: track.artist,
                 albumOrChannel: channelOrAlbum,
                 durationSeconds: track.durationSeconds,
+                externalURL: URL(string: platform == .appleMusic
+                    ? "https://music.apple.com/song/exact-\(idx)-1"
+                    : "https://music.youtube.com/watch?v=exact-\(idx)-1"),
                 trackKind: .officialAudio,
                 searchSource: searchSource,
                 scoreBreakdown: MatchScoreBreakdown(titleScore: 45, artistScore: 33, durationScore: 20, penalty: 0, bonus: 5, totalScore: idx == 2 ? 91 : 96)
@@ -316,6 +334,9 @@ public actor MockMusicDestinationService: MusicDestinationService {
                 artist: track.artist,
                 albumOrChannel: platform == .appleMusic ? "Greatest Hits" : "Official Channel",
                 durationSeconds: (track.durationSeconds ?? 240) + 4,
+                externalURL: URL(string: platform == .appleMusic
+                    ? "https://music.apple.com/song/exact-\(idx)-2"
+                    : "https://music.youtube.com/watch?v=exact-\(idx)-2"),
                 trackKind: .officialVideo,
                 searchSource: searchSource,
                 scoreBreakdown: MatchScoreBreakdown(titleScore: 40, artistScore: 33, durationScore: 16, penalty: 0, bonus: 0, totalScore: 89)

@@ -6,7 +6,7 @@
 /* Common */
 "common.cancel" = "Cancel";
 "common.close" = "Close";
-"common.mockModeBanner" = "M1 Mock Mode Active (Sample Data)";
+"common.mockModeBanner" = "Offline Mock Demo Mode Active (Sample Data)";
 
 /* Auth States */
 "auth.state.authorized" = "Authorized";
@@ -15,8 +15,9 @@
 "auth.state.denied" = "Permission Denied";
 "auth.state.subscriptionRequired" = "Apple Music Subscription Required";
 "auth.state.cloudLibraryDisabled" = "Sync Library Disabled";
-"auth.state.testModeReadOnly" = "Test Mode (Read-Only)";
+"auth.state.testModeReadOnly" = "iTunes Search (Links Export)";
 "auth.state.tokenExpired" = "Session Expired — Re-authorize";
+"auth.button.signInGoogle" = "Sign in with Google";
 
 /* Parse Methods */
 "parseMethod.directAPI" = "Share Link";
@@ -117,6 +118,8 @@
 "review.button.switchCandidate" = "Candidates ({count})";
 "review.button.manualSearch" = "Manual Search";
 "review.button.proceedToExport" = "Configure Export ({count} selected)";
+"review.button.openAppleMusic" = "Apple Music";
+"review.button.openLink" = "Open";
 
 /* Candidate Picker */
 "candidatePicker.navTitle" = "Choose Candidate";
@@ -142,7 +145,10 @@
 "exportConfig.mode.appendExisting" = "Append to \"{title}\" ({count})";
 "exportConfig.selectedTrackCount" = "{count} tracks queued for export";
 "exportConfig.button.authorize" = "Authorize {platform}";
-"exportConfig.apple.testModeWarning" = "Apple Music Test Mode is read-only. Disable it in Settings on a paid developer build to write playlists.";
+"exportConfig.apple.modeAHint" = "iTunes Search Mode (no paid Apple Developer account required). Copy Apple Music links or JSON below for Apple Shortcuts, or tap tracks in Review/Report to open Apple Music.";
+"exportConfig.apple.copyLinks" = "Copy Apple Music Links";
+"exportConfig.apple.copyJSON" = "Copy Apple Music JSON (Shortcuts)";
+"exportConfig.apple.openReport" = "Open Export Report & Track Links";
 "exportConfig.youtube.privacy" = "Playlist Privacy";
 "exportConfig.youtube.mockQuotaToggle" = "Simulate Quota Limit (Pause after 3 tracks)";
 "exportConfig.button.startExport" = "Start Export";
@@ -151,6 +157,7 @@
 "exportProgress.navTitle" = "Exporting";
 "exportProgress.section" = "Write Progress";
 "exportProgress.count" = "{written} / {total} written";
+"exportProgress.apple.modeAReady" = "Matched links & JSON ready in Export Report";
 "exportProgress.quotaPausedHint" = "Daily YouTube quota exceeded. Playlist ID and remaining queue are saved — resume into the same playlist after quota resets.";
 "exportProgress.button.resumeSamePlaylist" = "Resume Writing Same Playlist";
 "exportProgress.button.viewReport" = "View Export Report";
@@ -163,6 +170,9 @@
 "report.label.failed" = "Failed";
 "report.label.unmatched" = "Unmatched / Skipped";
 "report.quotaPausedBanner" = "Paused due to daily quota limit — resumable from History.";
+"report.apple.section" = "Apple Music Links & Shortcuts Export";
+"report.apple.tracksHeader" = "Tap a Track to Open in Apple Music ({count})";
+"report.apple.openInMusic" = "Open";
 "report.copySection" = "Export Unmatched / Failed List";
 "report.copyFormat" = "Format";
 "report.format.plainText" = "Plain Text";
@@ -197,9 +207,11 @@
 "settings.language.en" = "English";
 "settings.language.footer" = "Switches the UI immediately without restarting the app.";
 "settings.apple.section" = "Apple Music Options";
-"settings.apple.testModeToggle" = "iTunes Search Test Mode (No Paid Developer Account)";
-"settings.apple.testModeDesc" = "When enabled, searches use the public iTunes Search API for matching verification without writing to your Music library.";
-"settings.mock.section" = "M1 Mock Diagnostics";
+"settings.apple.nativeMusicKitToggle" = "Use Native MusicKit Write (Paid Developer Account)";
+"settings.apple.nativeMusicKitDesc" = "Off by default for Personal Team signing: uses public iTunes Search API + Apple Music Links/JSON export & direct Music app launch. Turn on only with an Apple Developer Program MusicKit certificate.";
+"settings.mock.section" = "Offline Mock Diagnostics";
+"settings.mock.enableToggle" = "Enable Offline Mock Demo Mode";
+"settings.mock.enableDesc" = "Keep off for real Google login, iTunes/MusicKit search, and playlist writing. Turn on only for offline UI testing.";
 "settings.mock.quotaSimToggle" = "Simulate YouTube 403 Quota Exceeded";
 "settings.mock.quotaSimDesc" = "Pauses mock YouTube writing after 3 tracks so you can verify checkpoint persistence and resume from History.";
 "settings.accounts.section" = "Platform Connections";
@@ -210,7 +222,7 @@
 "settings.config.configured" = "Configured";
 "settings.config.placeholder" = "Placeholder (Config.xcconfig)";
 "settings.config.serviceMode" = "Service Layer";
-"settings.config.modeMock" = "Mock (M1 Skeleton)";
+"settings.config.modeMock" = "Offline Mock";
 "settings.config.modeLive" = "Live";
 "settings.storage.section" = "Local Persistence";
 "settings.storage.savedCount" = "Saved Sessions";

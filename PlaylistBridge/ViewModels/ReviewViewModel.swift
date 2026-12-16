@@ -107,20 +107,19 @@ public final class ReviewViewModel {
         defer { isManualSearching = false }
 
         let service = container.destinationService(for: platform)
-        let query = DestinationSearchQuery(
-            sourceTrack: result.sourceTrack,
-            normalizedTrack: result.normalizedTrack,
-            customKeyword: keyword,
-            allowFallbackAPI: true
-        )
         do {
-            let response = try await service.searchTrack(query: query, limit: 5)
-            manualCandidates = response.candidates
+            let outcome = try await container.matchingCoordinator.matchSingleTrack(
+                result: result,
+                customKeyword: keyword,
+                platform: platform,
+                service: service
+            )
+            manualCandidates = outcome.candidates
             if var session = container.flowState.currentSession,
                var state = session.platformStates[platform],
                let idx = state.matchResults.firstIndex(where: { $0.id == result.id }) {
                 state.matchResults[idx].manualSearchQuery = keyword
-                if response.searchSource == .youtubeDataAPI {
+                if outcome.searchSource == .youtubeDataAPI || outcome.consumedOfficialQuotaUnits > 0 {
                     state.officialSearchQuotaUsedCount += 1
                 }
                 session.platformStates[platform] = state

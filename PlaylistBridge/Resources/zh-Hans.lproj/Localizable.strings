@@ -6,7 +6,7 @@
 /* Common */
 "common.cancel" = "取消";
 "common.close" = "关闭";
-"common.mockModeBanner" = "当前处于 M1 Mock 演示模式（内置示例数据）";
+"common.mockModeBanner" = "当前处于离线 Mock 演示模式（示例数据）";
 
 /* Auth States */
 "auth.state.authorized" = "已授权";
@@ -15,8 +15,9 @@
 "auth.state.denied" = "权限被拒绝";
 "auth.state.subscriptionRequired" = "需要 Apple Music 会员订阅";
 "auth.state.cloudLibraryDisabled" = "未开启「同步资料库」";
-"auth.state.testModeReadOnly" = "测试模式（仅匹配不写入）";
+"auth.state.testModeReadOnly" = "iTunes 检索模式（链接导出）";
 "auth.state.tokenExpired" = "登录已过期，请重新授权";
+"auth.button.signInGoogle" = "使用 Google 账号登录";
 
 /* Parse Methods */
 "parseMethod.directAPI" = "分享链接";
@@ -117,6 +118,8 @@
 "review.button.switchCandidate" = "切换候选 ({count})";
 "review.button.manualSearch" = "手动重搜";
 "review.button.proceedToExport" = "配置导出（共 {count} 项）";
+"review.button.openAppleMusic" = "Apple Music";
+"review.button.openLink" = "打开";
 
 /* Candidate Picker */
 "candidatePicker.navTitle" = "选择候选曲目";
@@ -142,7 +145,10 @@
 "exportConfig.mode.appendExisting" = "追加到「{title}」（{count} 首）";
 "exportConfig.selectedTrackCount" = "待写入 {count} 首曲目";
 "exportConfig.button.authorize" = "授权登录 {platform}";
-"exportConfig.apple.testModeWarning" = "Apple Music 当前处于测试模式（仅读取），请在设置中关闭测试模式并在付费签名下写入资料库。";
+"exportConfig.apple.modeAHint" = "当前使用免付费开发者账号兼容模式（公开 iTunes 检索）。可直接复制链接或 JSON 配合「快捷指令」批量导入，或在复核/报告页点击单曲跳转 Apple Music App。";
+"exportConfig.apple.copyLinks" = "一键复制 Apple Music 链接清单";
+"exportConfig.apple.copyJSON" = "复制 Apple Music JSON（快捷指令）";
+"exportConfig.apple.openReport" = "打开导出结果与单曲跳转";
 "exportConfig.youtube.privacy" = "歌单可见性";
 "exportConfig.youtube.mockQuotaToggle" = "模拟配额超限（写入 3 首后暂停）";
 "exportConfig.button.startExport" = "开始导出";
@@ -151,6 +157,7 @@
 "exportProgress.navTitle" = "导出进度";
 "exportProgress.section" = "平台写入状态";
 "exportProgress.count" = "已写入 {written} / {total} 首";
+"exportProgress.apple.modeAReady" = "链接清单与 JSON 已就绪，请在导出报告查看";
 "exportProgress.quotaPausedHint" = "今日 YouTube 配额已达上限，已保存歌单 ID 与剩余队列，次日配额重置后可一键继续写入同一歌单。";
 "exportProgress.button.resumeSamePlaylist" = "继续写入同一歌单";
 "exportProgress.button.viewReport" = "查看导出报告";
@@ -163,6 +170,9 @@
 "report.label.failed" = "写入失败";
 "report.label.unmatched" = "未匹配 / 已跳过";
 "report.quotaPausedBanner" = "因配额超限暂停，可在「历史」中续传同一歌单。";
+"report.apple.section" = "Apple Music 链接导出与单曲跳转";
+"report.apple.tracksHeader" = "点击单曲跳转 Apple Music App（{count} 首）";
+"report.apple.openInMusic" = "打开";
 "report.copySection" = "导出未匹配 / 失败清单";
 "report.copyFormat" = "格式";
 "report.format.plainText" = "纯文本";
@@ -197,9 +207,11 @@
 "settings.language.en" = "English";
 "settings.language.footer" = "切换后立即生效，无需重启 App。";
 "settings.apple.section" = "Apple Music 选项";
-"settings.apple.testModeToggle" = "无付费开发者账号测试模式（iTunes API）";
-"settings.apple.testModeDesc" = "开启后使用公开 iTunes Search API 验证匹配效果，仅用于检索打分，不写入 Apple Music 资料库。";
-"settings.mock.section" = "M1 Mock 调试开关";
+"settings.apple.nativeMusicKitToggle" = "使用原生 MusicKit 写入（需付费开发者账号）";
+"settings.apple.nativeMusicKitDesc" = "默认关闭以适配 Personal Team 免费签名：使用公开 iTunes Search API 匹配并导出链接/JSON 与跳转 Apple Music App；仅在使用已开通 MusicKit 权限的付费开发者证书时开启。";
+"settings.mock.section" = "离线 Mock 调试开关";
+"settings.mock.enableToggle" = "启用离线 Mock 演示模式";
+"settings.mock.enableDesc" = "默认关闭，开启全部真实服务（Google 登录、iTunes/MusicKit 检索与真实写入）；仅用于离线界面演示。";
 "settings.mock.quotaSimToggle" = "模拟 YouTube 403 配额超限";
 "settings.mock.quotaSimDesc" = "开启后 Mock YouTube 写入 3 首即触发配额暂停，便于验证断点保存与历史续传流程。";
 "settings.accounts.section" = "平台账号状态";
@@ -210,7 +222,7 @@
 "settings.config.configured" = "已配置";
 "settings.config.placeholder" = "占位默认值（Config.xcconfig）";
 "settings.config.serviceMode" = "服务实现模式";
-"settings.config.modeMock" = "Mock（M1 骨架）";
+"settings.config.modeMock" = "离线 Mock 演示";
 "settings.config.modeLive" = "Live";
 "settings.storage.section" = "本地持久化";
 "settings.storage.savedCount" = "已保存会话数";

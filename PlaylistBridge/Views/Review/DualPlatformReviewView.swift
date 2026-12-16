@@ -179,6 +179,7 @@ struct DualPlatformReviewView: View {
 
 private struct ReviewRowView: View {
     @Environment(LocalizationManager.self) private var l10n
+    @Environment(\.openURL) private var openURL
 
     let result: TrackMatchResult
     let bucketColor: Color
@@ -241,27 +242,47 @@ private struct ReviewRowView: View {
                 }
             }
 
-            HStack(spacing: 10) {
-                if !result.candidates.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    if !result.candidates.isEmpty {
+                        Button {
+                            onOpenCandidates()
+                        } label: {
+                            Label(
+                                l10n.t("review.button.switchCandidate", ["count": "\(result.candidates.count)"]),
+                                systemImage: "list.bullet"
+                            )
+                            .font(.caption)
+                        }
+                        .buttonStyle(.bordered)
+                    }
+
                     Button {
-                        onOpenCandidates()
+                        onOpenManualSearch()
                     } label: {
-                        Label(
-                            l10n.t("review.button.switchCandidate", ["count": "\(result.candidates.count)"]),
-                            systemImage: "list.bullet"
-                        )
-                        .font(.caption)
+                        Label(l10n.t("review.button.manualSearch"), systemImage: "magnifyingglass")
+                            .font(.caption)
                     }
                     .buttonStyle(.bordered)
-                }
 
-                Button {
-                    onOpenManualSearch()
-                } label: {
-                    Label(l10n.t("review.button.manualSearch"), systemImage: "magnifyingglass")
-                        .font(.caption)
+                    if let candidate = result.selectedCandidate,
+                       let url = candidate.externalURL ?? (candidate.platform == .appleMusic
+                        ? URL(string: "https://music.apple.com/song/\(candidate.platformItemID)")
+                        : URL(string: "https://music.youtube.com/watch?v=\(candidate.platformItemID)")) {
+                        Button {
+                            openURL(url)
+                        } label: {
+                            Label(
+                                candidate.platform == .appleMusic
+                                    ? l10n.t("review.button.openAppleMusic")
+                                    : l10n.t("review.button.openLink"),
+                                systemImage: "arrow.up.right.square"
+                            )
+                            .font(.caption)
+                        }
+                        .buttonStyle(.bordered)
+                    }
                 }
-                .buttonStyle(.bordered)
             }
             .padding(.leading, 30)
         }

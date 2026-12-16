@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CandidatePickerSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @Environment(LocalizationManager.self) private var l10n
 
     let result: TrackMatchResult
@@ -28,62 +29,74 @@ struct CandidatePickerSheet: View {
                 Section(l10n.t("candidatePicker.candidatesSection")) {
                     ForEach(result.candidates) { candidate in
                         let isCurrent = candidate.id == result.selectedCandidateID
-                        Button {
-                            onSelect(candidate)
-                        } label: {
-                            HStack(spacing: 12) {
-                                CandidateArtworkPlaceholder(platform: candidate.platform, artworkURL: candidate.artworkURL)
+                        HStack(spacing: 10) {
+                            Button {
+                                onSelect(candidate)
+                            } label: {
+                                HStack(spacing: 12) {
+                                    CandidateArtworkPlaceholder(platform: candidate.platform, artworkURL: candidate.artworkURL)
 
-                                VStack(alignment: .leading, spacing: 4) {
-                                    HStack {
-                                        Text(candidate.title)
-                                            .font(.subheadline.weight(.semibold))
-                                            .foregroundStyle(.primary)
-                                            .lineLimit(1)
-                                        Spacer()
-                                        Text("\(candidate.scoreBreakdown.totalScore)")
-                                            .font(.caption.bold().monospacedDigit())
-                                            .padding(.horizontal, 6)
-                                            .padding(.vertical, 2)
-                                            .background(scoreColor(candidate.scoreBreakdown.totalScore).opacity(0.15), in: Capsule())
-                                            .foregroundStyle(scoreColor(candidate.scoreBreakdown.totalScore))
-                                    }
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        HStack {
+                                            Text(candidate.title)
+                                                .font(.subheadline.weight(.semibold))
+                                                .foregroundStyle(.primary)
+                                                .lineLimit(1)
+                                            Spacer()
+                                            Text("\(candidate.scoreBreakdown.totalScore)")
+                                                .font(.caption.bold().monospacedDigit())
+                                                .padding(.horizontal, 6)
+                                                .padding(.vertical, 2)
+                                                .background(scoreColor(candidate.scoreBreakdown.totalScore).opacity(0.15), in: Capsule())
+                                                .foregroundStyle(scoreColor(candidate.scoreBreakdown.totalScore))
+                                        }
 
-                                    Text(candidate.artist)
-                                        .font(.caption)
+                                        Text(candidate.artist)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+
+                                        HStack(spacing: 8) {
+                                            if let albumOrChannel = candidate.albumOrChannel {
+                                                Text(albumOrChannel)
+                                                    .lineLimit(1)
+                                            }
+                                            if let duration = candidate.formattedDuration {
+                                                Text(duration)
+                                            }
+                                            Text(l10n.t(candidate.trackKind.localizationKey))
+                                        }
+                                        .font(.caption2)
                                         .foregroundStyle(.secondary)
 
-                                    HStack(spacing: 8) {
-                                        if let albumOrChannel = candidate.albumOrChannel {
-                                            Text(albumOrChannel)
-                                                .lineLimit(1)
-                                        }
-                                        if let duration = candidate.formattedDuration {
-                                            Text(duration)
-                                        }
-                                        Text(l10n.t(candidate.trackKind.localizationKey))
+                                        Text(l10n.t("candidatePicker.scoreBreakdown", [
+                                            "title": "\(candidate.scoreBreakdown.titleScore)",
+                                            "artist": "\(candidate.scoreBreakdown.artistScore)",
+                                            "duration": "\(candidate.scoreBreakdown.durationScore)",
+                                            "penalty": "\(candidate.scoreBreakdown.penalty)"
+                                        ]))
+                                        .font(.caption2.monospacedDigit())
+                                        .foregroundStyle(.tertiary)
                                     }
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
 
-                                    Text(l10n.t("candidatePicker.scoreBreakdown", [
-                                        "title": "\(candidate.scoreBreakdown.titleScore)",
-                                        "artist": "\(candidate.scoreBreakdown.artistScore)",
-                                        "duration": "\(candidate.scoreBreakdown.durationScore)",
-                                        "penalty": "\(candidate.scoreBreakdown.penalty)"
-                                    ]))
-                                    .font(.caption2.monospacedDigit())
-                                    .foregroundStyle(.tertiary)
-                                }
-
-                                if isCurrent {
-                                    Image(systemName: "checkmark.circle.fill")
-                                        .foregroundStyle(Color.accentColor)
+                                    if isCurrent {
+                                        Image(systemName: "checkmark.circle.fill")
+                                            .foregroundStyle(Color.accentColor)
+                                    }
                                 }
                             }
-                            .padding(.vertical, 4)
+                            .buttonStyle(.plain)
+
+                            if let url = candidate.externalURL {
+                                Button {
+                                    openURL(url)
+                                } label: {
+                                    Image(systemName: "arrow.up.right.square")
+                                        .foregroundStyle(Color.accentColor)
+                                }
+                                .buttonStyle(.borderless)
+                            }
                         }
-                        .buttonStyle(.plain)
+                        .padding(.vertical, 4)
                     }
                 }
             }
