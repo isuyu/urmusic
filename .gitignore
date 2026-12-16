@@ -1,0 +1,22 @@
+# Local secrets & signing overrides (never commit real credentials)
+Config.xcconfig
+
+# Generated Xcode project & workspace
+*.xcodeproj/
+*.xcworkspace/
+!*.xcworkspace/xcshareddata/
+xcuserdata/
+*.xcuserstate
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Build artifacts
+DerivedData/
+.build/
+build/
+
+# macOS
+.DS_Store

@@ -1,0 +1,17 @@
+// Copy this file to `Config.xcconfig` (which is gitignored) and fill in your values.
+// 将本文件复制为 `Config.xcconfig`（已加入 .gitignore）并填入您的真实配置。
+
+// Apple Developer Team ID (10-char alphanumeric, e.g. ABCDE12345). Leave empty for personal team setup in Xcode UI.
+DEVELOPMENT_TEAM = ABCDE12345
+
+// Must match both your Apple App ID and your Google Cloud Console iOS OAuth Client Bundle ID.
+PRODUCT_BUNDLE_IDENTIFIER = com.yourname.playlistbridge
+
+// Google Cloud Console -> Credentials -> OAuth 2.0 Client ID (Application type: iOS)
+GOOGLE_OAUTH_CLIENT_ID = 1234567890-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.apps.googleusercontent.com
+
+// Reversed prefix of GOOGLE_OAUTH_CLIENT_ID (used for CFBundleURLSchemes)
+GOOGLE_OAUTH_REVERSED_CLIENT_ID = com.googleusercontent.apps.1234567890-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+// IMPORTANT: Use a single slash `:/` in .xcconfig so Xcode does not treat `//` as a comment!
+GOOGLE_OAUTH_REDIRECT_URI = $(GOOGLE_OAUTH_REVERSED_CLIENT_ID):/oauth2redirect

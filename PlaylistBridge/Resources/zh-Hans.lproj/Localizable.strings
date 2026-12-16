@@ -1,0 +1,217 @@
+/* Tabs */
+"tab.migrate" = "迁移";
+"tab.history" = "历史";
+"tab.settings" = "设置";
+
+/* Common */
+"common.cancel" = "取消";
+"common.close" = "关闭";
+"common.mockModeBanner" = "当前处于 M1 Mock 演示模式（内置示例数据）";
+
+/* Auth States */
+"auth.state.authorized" = "已授权";
+"auth.state.authorizedNamed" = "已连接（{name}）";
+"auth.state.notDetermined" = "未连接";
+"auth.state.denied" = "权限被拒绝";
+"auth.state.subscriptionRequired" = "需要 Apple Music 会员订阅";
+"auth.state.cloudLibraryDisabled" = "未开启「同步资料库」";
+"auth.state.testModeReadOnly" = "测试模式（仅匹配不写入）";
+"auth.state.tokenExpired" = "登录已过期，请重新授权";
+
+/* Parse Methods */
+"parseMethod.directAPI" = "分享链接";
+"parseMethod.webViewJS" = "WebView JS";
+"parseMethod.plainText" = "纯文本";
+
+/* Privacy */
+"privacy.private" = "私密";
+"privacy.unlisted" = "不公开";
+"privacy.public" = "公开";
+
+/* Status */
+"status.idle" = "待开始";
+"status.matching" = "匹配中";
+"status.readyForReview" = "待复核";
+"status.exporting" = "写入中";
+"status.pausedQuotaExceeded" = "配额暂停";
+"status.pausedWithError" = "异常暂停";
+"status.completed" = "已完成";
+
+/* Candidate Track Kind */
+"candidate.kind.officialAudio" = "官方纯音频";
+"candidate.kind.officialVideo" = "官方 MV / 视频";
+"candidate.kind.userGenerated" = "UGC / 翻唱";
+"candidate.kind.unknown" = "未知类型";
+
+/* Import */
+"import.hero.title" = "导入 QQ 音乐歌单";
+"import.hero.subtitle" = "粘贴 QQ 音乐分享口令、链接或纯文本曲目清单，智能匹配并导出到 Apple Music 与 YouTube Music。";
+"import.mode.label" = "导入方式";
+"import.mode.shareLink" = "分享链接";
+"import.mode.plainText" = "纯文本 / CSV";
+"import.shareLink.section" = "QQ 音乐分享文案或链接";
+"import.shareLink.placeholder" = "粘贴 QQ 音乐分享口令或 c6.y.qq.com / y.qq.com 链接…";
+"import.sample.shareLink" = "填充示例链接";
+"import.button.openWebView" = "用内置浏览器打开";
+"import.sample.demoPlaylist" = "离线示例歌单";
+"import.plainText.section" = "纯文本 / CSV 曲目清单";
+"import.plainText.placeholder" = "每行一首曲目，例如：晴天 - 周杰伦";
+"import.plainText.delimiter" = "分隔符";
+"import.plainText.order" = "列顺序";
+"import.plainText.order.titleThenArtist" = "歌名 - 歌手";
+"import.plainText.order.artistThenTitle" = "歌手 - 歌名";
+"import.plainText.stripNumbers" = "自动去除行首序号";
+"import.sample.plainText" = "填充示例文本";
+"import.delimiter.dash" = "短横线 (-)";
+"import.delimiter.emdash" = "破折号 (—)";
+"import.delimiter.comma" = "逗号 (,)";
+"import.delimiter.tab" = "制表符 (\\t)";
+"import.delimiter.pipe" = "竖线 (|)";
+"import.button.parse" = "解析歌单";
+"import.button.parsing" = "正在解析…";
+"import.error.empty" = "请输入 QQ 音乐链接或文本曲目清单。";
+"import.error.noURL" = "未在文本中识别到有效的 QQ 音乐链接。";
+"import.error.webViewNeeded" = "直连未能获取曲目，需打开内置 WebView 提取。";
+"import.error.noTracks" = "未能从该歌单中提取到任何曲目。";
+"import.error.invalidText" = "未能从文本中解析出有效的曲目行。";
+"import.error.network" = "网络请求失败：{detail}";
+
+/* WebView Sheet */
+"webview.navTitle" = "WebView 网页提取";
+"webview.status.loading" = "正在加载 QQ 音乐歌单页面…";
+"webview.status.extracting" = "自动滚动抓取中（已发现 {count} 首 · 第 {step} 步）…";
+"webview.status.completed" = "已提取 {count} 首曲目";
+"webview.hint.banner" = "若页面弹出登录提示，可在下方关闭后点击「立即提取」。";
+"webview.button.reload" = "刷新页面";
+"webview.button.extractNow" = "立即提取";
+
+/* Platform Selection */
+"platform.navTitle" = "选择目标平台";
+"platform.source.section" = "已解析源歌单";
+"platform.source.trackCount" = "共 {count} 首";
+"platform.source.moreTracks" = "其余 {count} 首曲目…";
+"platform.target.section" = "勾选导出目标平台";
+"platform.apple.liveHint" = "通过 MusicKit 搜索并写入媒体库歌单（支持 100 首分批）";
+"platform.apple.testModeHint" = "当前为 iTunes 公开 API 测试模式（仅验证匹配，不写入资料库）";
+"platform.youtube.hint" = "优先 InnerTube Songs 检索（零配额）+ Data API v3 写入歌单";
+"platform.button.startMatching" = "开始双平台智能匹配";
+
+/* Matching Progress */
+"matching.navTitle" = "正在匹配";
+"matching.progress.section" = "各平台匹配进度";
+"matching.progress.count" = "{done} / {total} 首";
+"matching.youtube.quotaStats" = "InnerTube: {innertube} · Data API: {official}";
+"matching.button.openReview" = "进入人工复核";
+
+/* Review */
+"review.navTitle" = "人工复核";
+"review.platformPicker" = "平台";
+"review.header.selectedCount" = "已勾选 {selected} / {total} 首导出";
+"review.header.youtubeFallbackUsed" = "Data API v3 兜底搜索：{count} 次";
+"review.button.selectAllExact" = "全选精准匹配";
+"review.bucket.exact" = "精准匹配 (≥85)";
+"review.bucket.probable" = "疑似匹配 (50–84)";
+"review.bucket.unmatched" = "未找到 (<50)";
+"review.bucket.empty" = "该分组暂无曲目。";
+"review.row.noCandidate" = "未选中候选曲目 — 可点击手动重搜或跳过";
+"review.button.switchCandidate" = "切换候选 ({count})";
+"review.button.manualSearch" = "手动重搜";
+"review.button.proceedToExport" = "配置导出（共 {count} 项）";
+
+/* Candidate Picker */
+"candidatePicker.navTitle" = "选择候选曲目";
+"candidatePicker.sourceSection" = "源曲目信息";
+"candidatePicker.sourceDuration" = "时长：{duration}";
+"candidatePicker.candidatesSection" = "前 5 个匹配候选";
+"candidatePicker.scoreBreakdown" = "歌名 {title}/45 · 歌手 {artist}/35 · 时长 {duration}/20 · 降权 -{penalty}";
+
+/* Manual Search */
+"manualSearch.navTitle" = "手动修改关键词重搜";
+"manualSearch.querySection" = "检索关键词";
+"manualSearch.placeholder" = "输入歌名或歌手关键词…";
+"manualSearch.button.search" = "搜索";
+"manualSearch.resultsSection" = "搜索结果";
+
+/* Export Config */
+"exportConfig.navTitle" = "导出配置";
+"exportConfig.metadata.section" = "目标歌单信息";
+"exportConfig.playlistName" = "歌单名称";
+"exportConfig.playlistDescription" = "歌单简介";
+"exportConfig.targetPlaylist" = "写入方式";
+"exportConfig.mode.createNew" = "新建歌单";
+"exportConfig.mode.appendExisting" = "追加到「{title}」（{count} 首）";
+"exportConfig.selectedTrackCount" = "待写入 {count} 首曲目";
+"exportConfig.button.authorize" = "授权登录 {platform}";
+"exportConfig.apple.testModeWarning" = "Apple Music 当前处于测试模式（仅读取），请在设置中关闭测试模式并在付费签名下写入资料库。";
+"exportConfig.youtube.privacy" = "歌单可见性";
+"exportConfig.youtube.mockQuotaToggle" = "模拟配额超限（写入 3 首后暂停）";
+"exportConfig.button.startExport" = "开始导出";
+
+/* Export Progress */
+"exportProgress.navTitle" = "导出进度";
+"exportProgress.section" = "平台写入状态";
+"exportProgress.count" = "已写入 {written} / {total} 首";
+"exportProgress.quotaPausedHint" = "今日 YouTube 配额已达上限，已保存歌单 ID 与剩余队列，次日配额重置后可一键继续写入同一歌单。";
+"exportProgress.button.resumeSamePlaylist" = "继续写入同一歌单";
+"exportProgress.button.viewReport" = "查看导出报告";
+
+/* Export Report */
+"report.navTitle" = "导出报告";
+"report.subtitle" = "跨平台导出结果与未匹配清单";
+"report.label.playlist" = "目标歌单";
+"report.label.succeeded" = "成功写入";
+"report.label.failed" = "写入失败";
+"report.label.unmatched" = "未匹配 / 已跳过";
+"report.quotaPausedBanner" = "因配额超限暂停，可在「历史」中续传同一歌单。";
+"report.copySection" = "导出未匹配 / 失败清单";
+"report.copyFormat" = "格式";
+"report.format.plainText" = "纯文本";
+"report.platformFilter" = "平台筛选";
+"report.filter.all" = "全部平台";
+"report.button.copyUnmatched" = "一键复制未匹配清单";
+"report.button.copied" = "已复制到剪贴板";
+"report.button.done" = "完成并返回首页";
+"report.export.unmatchedTitle" = "未匹配及失败曲目清单";
+"report.export.none" = "全部曲目均已成功匹配并导出。";
+"report.col.title" = "歌名";
+"report.col.artist" = "歌手";
+"report.col.status" = "状态";
+"report.status.unmatchedOrSkipped" = "未匹配 / 跳过";
+"report.status.failed" = "写入失败";
+
+/* History */
+"history.navTitle" = "迁移历史";
+"history.empty.title" = "暂无迁移记录";
+"history.empty.subtitle" = "已完成或配额暂停待续传的歌单会话将保存于此。";
+"history.trackCount" = "{count} 首";
+"history.quotaPausedBadge" = "配额暂停 — 可续传同一歌单";
+"history.button.resume" = "继续写入";
+"history.button.open" = "打开复核";
+
+/* Settings */
+"settings.navTitle" = "设置";
+"settings.language.section" = "语言设置";
+"settings.language.picker" = "界面语言";
+"settings.language.system" = "跟随系统";
+"settings.language.zhHans" = "简体中文";
+"settings.language.en" = "English";
+"settings.language.footer" = "切换后立即生效，无需重启 App。";
+"settings.apple.section" = "Apple Music 选项";
+"settings.apple.testModeToggle" = "无付费开发者账号测试模式（iTunes API）";
+"settings.apple.testModeDesc" = "开启后使用公开 iTunes Search API 验证匹配效果，仅用于检索打分，不写入 Apple Music 资料库。";
+"settings.mock.section" = "M1 Mock 调试开关";
+"settings.mock.quotaSimToggle" = "模拟 YouTube 403 配额超限";
+"settings.mock.quotaSimDesc" = "开启后 Mock YouTube 写入 3 首即触发配额暂停，便于验证断点保存与历史续传流程。";
+"settings.accounts.section" = "平台账号状态";
+"settings.accounts.authorize" = "连接 / 授权";
+"settings.accounts.signOut" = "退出登录";
+"settings.config.section" = "构建配置状态";
+"settings.config.googleOAuth" = "Google OAuth 客户端";
+"settings.config.configured" = "已配置";
+"settings.config.placeholder" = "占位默认值（Config.xcconfig）";
+"settings.config.serviceMode" = "服务实现模式";
+"settings.config.modeMock" = "Mock（M1 骨架）";
+"settings.config.modeLive" = "Live";
+"settings.storage.section" = "本地持久化";
+"settings.storage.savedCount" = "已保存会话数";
+"settings.storage.clearButton" = "清空全部历史记录";

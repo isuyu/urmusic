@@ -1,0 +1,217 @@
+/* Tabs */
+"tab.migrate" = "Migrate";
+"tab.history" = "History";
+"tab.settings" = "Settings";
+
+/* Common */
+"common.cancel" = "Cancel";
+"common.close" = "Close";
+"common.mockModeBanner" = "M1 Mock Mode Active (Sample Data)";
+
+/* Auth States */
+"auth.state.authorized" = "Authorized";
+"auth.state.authorizedNamed" = "Connected ({name})";
+"auth.state.notDetermined" = "Not Connected";
+"auth.state.denied" = "Permission Denied";
+"auth.state.subscriptionRequired" = "Apple Music Subscription Required";
+"auth.state.cloudLibraryDisabled" = "Sync Library Disabled";
+"auth.state.testModeReadOnly" = "Test Mode (Read-Only)";
+"auth.state.tokenExpired" = "Session Expired — Re-authorize";
+
+/* Parse Methods */
+"parseMethod.directAPI" = "Share Link";
+"parseMethod.webViewJS" = "WebView JS";
+"parseMethod.plainText" = "Plain Text";
+
+/* Privacy */
+"privacy.private" = "Private";
+"privacy.unlisted" = "Unlisted";
+"privacy.public" = "Public";
+
+/* Status */
+"status.idle" = "Idle";
+"status.matching" = "Matching";
+"status.readyForReview" = "Ready for Review";
+"status.exporting" = "Exporting";
+"status.pausedQuotaExceeded" = "Quota Paused";
+"status.pausedWithError" = "Paused with Error";
+"status.completed" = "Completed";
+
+/* Candidate Track Kind */
+"candidate.kind.officialAudio" = "Official Audio";
+"candidate.kind.officialVideo" = "Official Video";
+"candidate.kind.userGenerated" = "UGC / Cover";
+"candidate.kind.unknown" = "Unknown";
+
+/* Import */
+"import.hero.title" = "Import QQ Music Playlist";
+"import.hero.subtitle" = "Paste a QQ Music share link or plain text track list to match and export to Apple Music & YouTube Music.";
+"import.mode.label" = "Import Mode";
+"import.mode.shareLink" = "Share Link";
+"import.mode.plainText" = "Plain Text / CSV";
+"import.shareLink.section" = "QQ Music Share Text or URL";
+"import.shareLink.placeholder" = "Paste QQ Music share text or c6.y.qq.com / y.qq.com link...";
+"import.sample.shareLink" = "Sample Link";
+"import.button.openWebView" = "Open in WebView";
+"import.sample.demoPlaylist" = "Offline Demo Playlist";
+"import.plainText.section" = "Plain Text / CSV Track List";
+"import.plainText.placeholder" = "One track per line, e.g. 晴天 - 周杰伦";
+"import.plainText.delimiter" = "Delimiter";
+"import.plainText.order" = "Column Order";
+"import.plainText.order.titleThenArtist" = "Title - Artist";
+"import.plainText.order.artistThenTitle" = "Artist - Title";
+"import.plainText.stripNumbers" = "Strip leading track numbers";
+"import.sample.plainText" = "Load Sample Text";
+"import.delimiter.dash" = "Dash (-)";
+"import.delimiter.emdash" = "Em Dash (—)";
+"import.delimiter.comma" = "Comma (,)";
+"import.delimiter.tab" = "Tab (\\t)";
+"import.delimiter.pipe" = "Pipe (|)";
+"import.button.parse" = "Parse Playlist";
+"import.button.parsing" = "Parsing...";
+"import.error.empty" = "Please enter a QQ Music link or track list.";
+"import.error.noURL" = "No valid QQ Music URL found in the pasted text.";
+"import.error.webViewNeeded" = "Direct fetch requires built-in WebView extraction.";
+"import.error.noTracks" = "No tracks could be extracted from this playlist.";
+"import.error.invalidText" = "Could not parse any valid track rows from the text.";
+"import.error.network" = "Network error: {detail}";
+
+/* WebView Sheet */
+"webview.navTitle" = "WebView Extraction";
+"webview.status.loading" = "Loading QQ Music playlist page...";
+"webview.status.extracting" = "Auto-scrolling & extracting ({count} tracks, step {step})...";
+"webview.status.completed" = "Extracted {count} tracks";
+"webview.hint.banner" = "If a QQ Music popup appears, close it on the page and tap Extract Now.";
+"webview.button.reload" = "Reload";
+"webview.button.extractNow" = "Extract Now";
+
+/* Platform Selection */
+"platform.navTitle" = "Target Platforms";
+"platform.source.section" = "Imported Source Playlist";
+"platform.source.trackCount" = "{count} tracks";
+"platform.source.moreTracks" = "+ {count} more tracks";
+"platform.target.section" = "Select Export Destinations";
+"platform.apple.liveHint" = "Search via MusicKit & create library playlist (100-track batching)";
+"platform.apple.testModeHint" = "Read-only iTunes Public Search API test mode (matching only)";
+"platform.youtube.hint" = "InnerTube Songs search (0 quota) + Data API v3 playlist write";
+"platform.button.startMatching" = "Start Cross-Platform Matching";
+
+/* Matching Progress */
+"matching.navTitle" = "Matching Tracks";
+"matching.progress.section" = "Platform Search Progress";
+"matching.progress.count" = "{done} / {total} tracks";
+"matching.youtube.quotaStats" = "InnerTube: {innertube} · Data API: {official}";
+"matching.button.openReview" = "Review Matches";
+
+/* Review */
+"review.navTitle" = "Review Matches";
+"review.platformPicker" = "Platform";
+"review.header.selectedCount" = "{selected} of {total} selected for export";
+"review.header.youtubeFallbackUsed" = "Data API v3 fallback searches: {count}";
+"review.button.selectAllExact" = "Select All Exact";
+"review.bucket.exact" = "Exact Matches (≥85)";
+"review.bucket.probable" = "Probable Matches (50–84)";
+"review.bucket.unmatched" = "Not Found (<50)";
+"review.bucket.empty" = "No tracks in this category.";
+"review.row.noCandidate" = "No match selected — tap Manual Search or skip";
+"review.button.switchCandidate" = "Candidates ({count})";
+"review.button.manualSearch" = "Manual Search";
+"review.button.proceedToExport" = "Configure Export ({count} selected)";
+
+/* Candidate Picker */
+"candidatePicker.navTitle" = "Choose Candidate";
+"candidatePicker.sourceSection" = "Source Track";
+"candidatePicker.sourceDuration" = "Duration: {duration}";
+"candidatePicker.candidatesSection" = "Top 5 Candidates";
+"candidatePicker.scoreBreakdown" = "Title {title}/45 · Artist {artist}/35 · Dur {duration}/20 · Pen -{penalty}";
+
+/* Manual Search */
+"manualSearch.navTitle" = "Manual Re-search";
+"manualSearch.querySection" = "Search Keywords";
+"manualSearch.placeholder" = "Enter track title and artist...";
+"manualSearch.button.search" = "Search";
+"manualSearch.resultsSection" = "Results";
+
+/* Export Config */
+"exportConfig.navTitle" = "Export Settings";
+"exportConfig.metadata.section" = "Playlist Details";
+"exportConfig.playlistName" = "Playlist Name";
+"exportConfig.playlistDescription" = "Description";
+"exportConfig.targetPlaylist" = "Destination";
+"exportConfig.mode.createNew" = "Create New Playlist";
+"exportConfig.mode.appendExisting" = "Append to \"{title}\" ({count})";
+"exportConfig.selectedTrackCount" = "{count} tracks queued for export";
+"exportConfig.button.authorize" = "Authorize {platform}";
+"exportConfig.apple.testModeWarning" = "Apple Music Test Mode is read-only. Disable it in Settings on a paid developer build to write playlists.";
+"exportConfig.youtube.privacy" = "Playlist Privacy";
+"exportConfig.youtube.mockQuotaToggle" = "Simulate Quota Limit (Pause after 3 tracks)";
+"exportConfig.button.startExport" = "Start Export";
+
+/* Export Progress */
+"exportProgress.navTitle" = "Exporting";
+"exportProgress.section" = "Write Progress";
+"exportProgress.count" = "{written} / {total} written";
+"exportProgress.quotaPausedHint" = "Daily YouTube quota exceeded. Playlist ID and remaining queue are saved — resume into the same playlist after quota resets.";
+"exportProgress.button.resumeSamePlaylist" = "Resume Writing Same Playlist";
+"exportProgress.button.viewReport" = "View Export Report";
+
+/* Export Report */
+"report.navTitle" = "Export Report";
+"report.subtitle" = "Migration summary & unmatched tracks";
+"report.label.playlist" = "Target Playlist";
+"report.label.succeeded" = "Succeeded";
+"report.label.failed" = "Failed";
+"report.label.unmatched" = "Unmatched / Skipped";
+"report.quotaPausedBanner" = "Paused due to daily quota limit — resumable from History.";
+"report.copySection" = "Export Unmatched / Failed List";
+"report.copyFormat" = "Format";
+"report.format.plainText" = "Plain Text";
+"report.platformFilter" = "Platform";
+"report.filter.all" = "All Platforms";
+"report.button.copyUnmatched" = "Copy Unmatched List";
+"report.button.copied" = "Copied to Clipboard";
+"report.button.done" = "Done & New Migration";
+"report.export.unmatchedTitle" = "Unmatched & Failed Tracks";
+"report.export.none" = "All tracks matched and exported.";
+"report.col.title" = "Title";
+"report.col.artist" = "Artist";
+"report.col.status" = "Status";
+"report.status.unmatchedOrSkipped" = "Unmatched / Skipped";
+"report.status.failed" = "Failed";
+
+/* History */
+"history.navTitle" = "History";
+"history.empty.title" = "No Migration History";
+"history.empty.subtitle" = "Completed exports and quota-paused checkpoints will appear here.";
+"history.trackCount" = "{count} tracks";
+"history.quotaPausedBadge" = "Quota Paused — Resume Same Playlist";
+"history.button.resume" = "Resume";
+"history.button.open" = "Open Review";
+
+/* Settings */
+"settings.navTitle" = "Settings";
+"settings.language.section" = "Language";
+"settings.language.picker" = "App Language";
+"settings.language.system" = "Follow System";
+"settings.language.zhHans" = "简体中文";
+"settings.language.en" = "English";
+"settings.language.footer" = "Switches the UI immediately without restarting the app.";
+"settings.apple.section" = "Apple Music Options";
+"settings.apple.testModeToggle" = "iTunes Search Test Mode (No Paid Developer Account)";
+"settings.apple.testModeDesc" = "When enabled, searches use the public iTunes Search API for matching verification without writing to your Music library.";
+"settings.mock.section" = "M1 Mock Diagnostics";
+"settings.mock.quotaSimToggle" = "Simulate YouTube 403 Quota Exceeded";
+"settings.mock.quotaSimDesc" = "Pauses mock YouTube writing after 3 tracks so you can verify checkpoint persistence and resume from History.";
+"settings.accounts.section" = "Platform Connections";
+"settings.accounts.authorize" = "Connect / Authorize";
+"settings.accounts.signOut" = "Sign Out";
+"settings.config.section" = "Build Configuration";
+"settings.config.googleOAuth" = "Google OAuth Client";
+"settings.config.configured" = "Configured";
+"settings.config.placeholder" = "Placeholder (Config.xcconfig)";
+"settings.config.serviceMode" = "Service Layer";
+"settings.config.modeMock" = "Mock (M1 Skeleton)";
+"settings.config.modeLive" = "Live";
+"settings.storage.section" = "Local Persistence";
+"settings.storage.savedCount" = "Saved Sessions";
+"settings.storage.clearButton" = "Clear All History";

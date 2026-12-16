@@ -1,0 +1,11 @@
+// Base build settings committed to Git (safe placeholder defaults).
+// Do NOT put real Team ID or OAuth Client IDs in this file.
+// Copy Config.xcconfig.example to Config.xcconfig to override locally.
+
+DEVELOPMENT_TEAM =
+PRODUCT_BUNDLE_IDENTIFIER = com.playlistbridge.app
+GOOGLE_OAUTH_CLIENT_ID = YOUR_GOOGLE_IOS_CLIENT_ID.apps.googleusercontent.com
+GOOGLE_OAUTH_REVERSED_CLIENT_ID = com.googleusercontent.apps.YOUR_GOOGLE_IOS_CLIENT_ID
+GOOGLE_OAUTH_REDIRECT_URI = $(GOOGLE_OAUTH_REVERSED_CLIENT_ID):/oauth2redirect
+
+#include? "Config.xcconfig"
